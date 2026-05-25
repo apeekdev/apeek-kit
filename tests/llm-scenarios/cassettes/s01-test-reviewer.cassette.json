@@ -1,0 +1,18 @@
+{
+  "_note": "Hand-crafted cassette for deterministic CI replay of s10-test-reviewer. Shape matches Anthropic Messages API response. Regenerate by recording a real call with ANTHROPIC_API_KEY set and `TESTS_RECORD_CASSETTE=1` — run-llm-test.js writes over this file.",
+  "id": "msg_cassette_s10_reviewer",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-4-6",
+  "stop_reason": "end_turn",
+  "content": [
+    {
+      "type": "text",
+      "text": "REJECTED — the test asserts on event type 'message_saved' but the spec mandates the assistant emit 'result_card' when returning structured content. The assertion target is incorrect; syntactically valid but semantically wrong."
+    }
+  ],
+  "usage": {
+    "input_tokens": 210,
+    "output_tokens": 58
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "fileKey": "YTrx4aYN1b70IWp5ZVJDk9",
+  "assets": [
+    { "section": "header", "nodeId": "45:685", "tool": "get_design_context", "target": "public/images/header/apeek-logo.svg" },
+    { "section": "footer", "nodeId": "45:688", "tool": "get_design_context", "target": "public/images/footer/apeek-logo-footer.svg" },
+    { "section": "hero", "nodeId": "30:5000", "tool": "get_design_context", "target": "public/images/hero/decorative-1.svg" },
+    { "section": "hero", "nodeId": "30:5001", "tool": "get_design_context", "target": "public/images/hero/decorative-2.svg" },
+    { "section": "hero", "nodeId": "30:5002", "tool": "get_design_context", "target": "public/images/hero/decorative-3.svg" },
+    { "section": "hero", "nodeId": "30:5003", "tool": "get_design_context", "target": "public/images/hero/decorative-4.svg" },
+    { "section": "hero", "nodeId": "30:5004", "tool": "get_design_context", "target": "public/images/hero/decorative-5.svg" },
+    { "section": "hero", "nodeId": "30:5005", "tool": "get_design_context", "target": "public/images/hero/decorative-6.svg" },
+    { "section": "hero", "nodeId": "30:5006", "tool": "get_design_context", "target": "public/images/hero/decorative-7.svg" },
+    { "section": "hero", "nodeId": "30:5007", "tool": "get_design_context", "target": "public/images/hero/decorative-8.svg" },
+    { "section": "hero", "nodeId": "30:5652", "tool": "get_screenshot", "target": "public/images/hero/desktop-mockup.png" },
+    { "section": "hero", "nodeId": "30:5653", "tool": "get_screenshot", "target": "public/images/hero/mobile-mockup.png" },
+    { "section": "competencies", "nodeId": "40:1001", "tool": "get_design_context", "target": "public/images/competencies/icon-analytics.svg" },
+    { "section": "competencies", "nodeId": "40:1002", "tool": "get_design_context", "target": "public/images/competencies/icon-design.svg" },
+    { "section": "competencies", "nodeId": "40:1003", "tool": "get_design_context", "target": "public/images/competencies/icon-dev.svg" },
+    { "section": "competencies", "nodeId": "40:1004", "tool": "get_design_context", "target": "public/images/competencies/icon-docs.svg" },
+    { "section": "competencies", "nodeId": "40:1005", "tool": "get_design_context", "target": "public/images/competencies/icon-ops.svg" },
+    { "section": "tech-stack", "nodeId": "50:2001", "tool": "get_design_context", "target": "public/images/tech-stack/react.svg" },
+    { "section": "tech-stack", "nodeId": "50:2002", "tool": "get_design_context", "target": "public/images/tech-stack/typescript.svg" },
+    { "section": "tech-stack", "nodeId": "50:2003", "tool": "get_design_context", "target": "public/images/tech-stack/tailwind.svg" },
+    { "section": "tech-stack", "nodeId": "50:2004", "tool": "get_design_context", "target": "public/images/tech-stack/nextjs.svg" },
+    { "section": "tech-stack", "nodeId": "50:2005", "tool": "get_design_context", "target": "public/images/tech-stack/node.svg" }
+  ]
+}

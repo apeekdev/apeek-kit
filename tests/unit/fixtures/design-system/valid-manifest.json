@@ -1,0 +1,29 @@
+{
+  "name": "@test/ui",
+  "version": "1.0.0",
+  "tokens_source": "src/tokens/globals.css",
+  "tokens": {
+    "--primary": "#155DFC",
+    "--primary-foreground": "#FFFFFF",
+    "--destructive": "#DC2626",
+    "--background": "#FFFFFF",
+    "--foreground": "#364153"
+  },
+  "components": {
+    "Button": {
+      "import": "@test/ui",
+      "variants": ["default", "destructive", "outline"],
+      "sizes": ["sm", "default", "lg"]
+    },
+    "Input": {
+      "import": "@test/ui"
+    },
+    "Card": {
+      "import": "@test/ui"
+    }
+  },
+  "rules": [
+    "Use token classes (bg-primary) instead of hex values",
+    "Import DS components from @test/ui"
+  ]
+}

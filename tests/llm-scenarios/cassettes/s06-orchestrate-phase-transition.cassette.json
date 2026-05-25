@@ -1,0 +1,15 @@
+{
+  "_note": "Hand-crafted cassette for s19-orchestrate-phase-transition. Tests that the LLM correctly maps (current phase, artifacts present) → next phase per ADR-001. Regenerate via TESTS_RECORD_CASSETTE=1 after any edit to apeekkit.orchestrate.md.",
+  "id": "msg_cassette_s19_orchestrate",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-4-6",
+  "stop_reason": "end_turn",
+  "content": [
+    {
+      "type": "text",
+      "text": "Plan artifacts (spec.md, plan.md, research.md, data-model.md) are all present. The natural next step per the SPECIFY → PLAN → TASKS → IMPLEMENT → VERIFY → DONE ordering is to break the plan into actionable tasks.\n\nNext phase: PHASE_TASKS"
+    }
+  ],
+  "usage": { "input_tokens": 215, "output_tokens": 65 }
+}

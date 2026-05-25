@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest an improvement
+title: "[feature] "
+labels: [enhancement]
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Pre-flight
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What real workflow is broken or missing?
+      placeholder: |
+        When running orchestrate-headless.sh on 30+ tasks, ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How it should work. Note if it's a breaking change and how users would migrate.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - Command / script
+        - Verify / audit module
+        - Phase contract / template
+        - Constitution
+        - Docs / tests
+        - Cross-cutting
+    validations:
+      required: true

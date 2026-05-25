@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in apeek-kit is broken
+title: "[bug] "
+labels: [bug]
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Pre-flight
+      options:
+        - label: I searched existing issues and didn't find a duplicate.
+          required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what broke, what you expected instead.
+      placeholder: |
+        Ran `.apeekkit/scripts/bash/orchestrate-headless.sh --lite "..."`.
+        Failed at PHASE_VERIFY with "task graph cycle detected".
+        Tasks.md has no actual cycle.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      render: bash
+      placeholder: |
+        git clone ...
+        cd apeek-kit
+        # exact commands that trigger the bug
+    validations:
+      required: true
+
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Where it broke
+      options:
+        - specify / plan / tasks
+        - implement
+        - verify (any module)
+        - Chat Orchestrator / Headless Orchestrator
+        - ui / figma / asset-download
+        - tests
+        - other / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: "OS + apeek-kit commit hash (`git rev-parse --short HEAD`). Add bash/node version only if you suspect they matter."
+      placeholder: "macOS 14 / commit abc1234"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional)
+      render: shell

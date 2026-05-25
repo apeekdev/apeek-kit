@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-04-17T21:30:38Z",
+  "apeekkit_ref": "b10998d",
+  "note": "Baseline of known apeek-kit lint findings as of 2026-04-17. S08 fails if NEW issues appear outside this list. Updating: regen via APEEKKIT_HOME=… bash scripts/apeek-kit-lint.sh > fixtures/apeek-kit-lint-baseline.json (after fixing or accepting).",
+  "issues": [
+    {
+      "check": "local_outside_function",
+      "file": ".apeekkit/scripts/bash/collect-context.sh",
+      "line": 184,
+      "severity": "HIGH",
+      "snippet": "local fname=$(basename \"$yaml\")"
+    },
+    {
+      "check": "local_outside_function",
+      "file": ".apeekkit/scripts/bash/contract-check.sh",
+      "line": 166,
+      "severity": "HIGH",
+      "snippet": "local fname=$(basename \"$yaml_file\")"
+    },
+    {
+      "check": "local_outside_function",
+      "file": ".apeekkit/scripts/bash/contract-check.sh",
+      "line": 167,
+      "severity": "HIGH",
+      "snippet": "local paths=$(parse_contract_paths \"$yaml_file\")"
+    },
+    {
+      "check": "local_outside_function",
+      "file": ".apeekkit/scripts/bash/contract-check.sh",
+      "line": 184,
+      "severity": "HIGH",
+      "snippet": "local path=$(echo \"$path_entry\" PIPE jq -r '.path')"
+    },
+    {
+      "check": "local_outside_function",
+      "file": ".apeekkit/scripts/bash/contract-check.sh",
+      "line": 196,
+      "severity": "HIGH",
+      "snippet": "local pattern=$(echo \"$path\" PIPE sed 's/{[^}]*}/[^\\/]+/g')"
+    },
+    {
+      "check": "local_outside_function",
+      "file": ".apeekkit/scripts/bash/contract-check.sh",
+      "line": 199,
+      "severity": "HIGH",
+      "snippet": "local matched=$(echo \"$HANDLERS\" PIPE jq --arg m \"$method\" --arg p \"^${pattern}$\" "
+    },
+    {
+      "check": "local_outside_function",
+      "file": ".apeekkit/scripts/bash/contract-check.sh",
+      "line": 202,
+      "severity": "HIGH",
+      "snippet": "local status=\"missing\""
+    },
+    {
+      "check": "missing_set_e",
+      "file": ".apeekkit/scripts/bash/common.sh",
+      "line": 0,
+      "severity": "MEDIUM",
+      "snippet": "<no set -e family found>"
+    },
+    {
+      "check": "missing_set_e",
+      "file": ".apeekkit/scripts/bash/detect-ui-tasks.sh",
+      "line": 0,
+      "severity": "MEDIUM",
+      "snippet": "<no set -e family found>"
+    }
+  ]
+}

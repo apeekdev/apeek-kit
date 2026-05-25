@@ -1,0 +1,725 @@
+# Phase Contracts — formal pre/post-conditions for every LLM phase in apeek-kit pipeline.
+#
+# Single source of truth for gate validation between phases (L2).
+# Consumed by:
+#   - .apeekkit/scripts/bash/check-phase-contract.sh — post-conditions validator
+#   - .apeekkit/scripts/bash/orchestrate-headless.sh — PHASE_*_GATE after each LLM phase
+#   - tests/scenarios/s38, s39 — regression tests
+#
+# Version 1 covers LANDING pipeline (FIX-025 Pass 1).
+# FULL pipeline phases — added in Pass 2.
+
+version: 1
+scope: LANDING + FULL
+# Pass 1 (FIX-025): 7 landing phases
+# Pass 2 (FIX-026): +7 full phases (FLOW_ANALYSIS, PLAN, TASKS, TASKS_REVIEW, VERIFY, AUDIT, FIX)
+
+phases:
+  # ── PHASE_INTAKE ──────────────────────────────────────────────────────────
+  PHASE_INTAKE:
+    agent: apeekkit.intake
+    produces:
+      - path: "{FEATURE_DIR}/intake.md"
+        required: true
+      - path: "{FEATURE_DIR}/figma-sections.json"
+        required: false
+      - path: "{FEATURE_DIR}/decomposition-proposal.md"
+        required: false
+    post_conditions:
+      - id: IntakeMdPresent
+        description: "intake.md created and not empty (>200 bytes)"
+        check:
+          type: min-file-size
+          target: "{FEATURE_DIR}/intake.md"
+          min_bytes: 200
+
+      - id: NoUnansweredOQ
+        description: "all OQ with severity HIGH must be answered (not '**Answer:** ?')"
+        check:
+          type: no-unanswered-oq
+          target: "{FEATURE_DIR}/intake.md"
+
+      - id: ConfidenceNotLow
+        description: "LANDING: figma-sections.json confidence != 'low'"
+        only_when:
+          mode: LANDING
+        check:
+          type: confidence-not-low
+          target: "{FEATURE_DIR}/figma-sections.json"
+
+      - id: ExistingCodeBaselineInIntake
+        description: "intake.md contains section '## Existing Codebase' with ≥500 bytes content"
+        check:
+          type: existing-code-baseline-present
+          target: "{FEATURE_DIR}/intake.md"
+
+  # ── PHASE_SPECIFY ─────────────────────────────────────────────────────────
+  PHASE_SPECIFY:
+    agent: apeekkit.specify
+    produces:
+      - path: "{FEATURE_DIR}/spec.md"
+        required: true
+    post_conditions:
+      - id: SpecMdPresent
+        description: "spec.md created and not empty (>200 bytes)"
+        check:
+          type: min-file-size
+          target: "{FEATURE_DIR}/spec.md"
+          min_bytes: 200
+
+      - id: ExistingCodeBaselinePresent
+        description: "spec.md contains section '## Existing Codebase' (FR-016: baseline from intake.md embedded in spec.md)"
+        only_when:
+          has_file: "{FEATURE_DIR}/intake.md"
+        check:
+          type: existing-code-baseline-present
+          target: "{FEATURE_DIR}/spec.md"
+
+      - id: FigmaURLsPresent
+        description: "LANDING requires at least one Figma URL with node-id in spec.md"
+        only_when:
+          mode: LANDING
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/spec.md"
+          pattern: 'https?://(www\.)?figma\.com/.+node-id=[0-9-]+'
+          min_count: 1
+
+      - id: FigmaURLsFormatValid
+        description: "URLs in format 'URL — SectionName' (with em-dash separator)"
+        only_when:
+          mode: LANDING
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/spec.md"
+          pattern: 'https?://(?:www\.)?figma\.com/[^\s]+node-id=[0-9-]+\s+—\s+\S+'
+          min_count: 1
+
+  # ── PHASE_FIGMA_EXTRACT ───────────────────────────────────────────────────
+  PHASE_FIGMA_EXTRACT:
+    agent: apeekkit.figma-extract
+    consumes:
+      - path: "{FEATURE_DIR}/spec.md"
+    produces:
+      - path: "{FEATURE_DIR}/figma-extract/_index.md"
+        required: true
+      - path: "{FEATURE_DIR}/figma-extract/*.md"
+        cardinality: "1..n"
+    post_conditions:
+      - id: IndexMdPresent
+        description: "figma-extract/_index.md exists"
+        check:
+          type: file-exists
+          target: "{FEATURE_DIR}/figma-extract/_index.md"
+
+      - id: NoEmptyExtracts
+        description: "each figma-extract/*.md > 100 bytes"
+        check:
+          type: min-file-size
+          target_glob: "{FEATURE_DIR}/figma-extract/*.md"
+          min_bytes: 100
+
+      - id: AssetMappingSection
+        description: "_index.md contains '## Asset Mapping' section"
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/figma-extract/_index.md"
+          pattern: "^## Asset Mapping"
+          min_count: 1
+
+  # ── PHASE_ASSET_DOWNLOAD (LLM agent — Figma MCP mediated) ─────────────────
+  # Pass 4 (FIX-028) — fills the V003/V014/V017/V018 regression gap by
+  # downloading Figma assets to public/images/ BEFORE implement-ui can't find
+  # them. Without this phase, implement-ui had nothing to connect and resorted
+  # to inventing getAbbreviation() / placeholder text fallbacks.
+  PHASE_ASSET_DOWNLOAD:
+    agent: apeekkit.asset-download
+    consumes:
+      - path: "{FEATURE_DIR}/figma-extract/*.md"
+        include_mobile: true
+      - path: "{FEATURE_DIR}/figma-extract/_index.md"
+    produces:
+      - path: "public/images/**/*.{svg,png,jpg,webp}"
+        cardinality: "20..n" # empirical landing minimum
+      - path: "{FEATURE_DIR}/figma-extract/_index.md" # updated with concrete paths
+    post_conditions:
+      - id: AssetsDownloaded
+        description: "minimum 20 asset files in public/images/ (landing empirical baseline)"
+        check:
+          type: file-count
+          target_glob: "public/images/**/*.{svg,png,jpg,jpeg,webp}"
+          min_count: 20
+
+      - id: AssetMappingHasConcretePaths
+        description: "_index.md Asset Mapping contains concrete public/images/... paths (≥10)"
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/figma-extract/_index.md"
+          section: "## Asset Mapping"
+          pattern: 'public/images/[\w-]+/[\w.-]+\.(svg|png|jpg|jpeg|webp)'
+          min_count: 10
+
+      - id: NoMissingAssetsInMapping
+        description: "each path in Asset Mapping exists on disk OR is marked ASSET_UNAVAILABLE"
+        check:
+          type: asset-paths-exist
+          source: "{FEATURE_DIR}/figma-extract/_index.md"
+          section: "## Asset Mapping"
+          path_pattern: 'public/images/[\w-]+/[\w.-]+\.(svg|png|jpg|jpeg|webp)'
+          # Match both plain "ASSET_UNAVAILABLE" (status column) and bracketed "[ASSET_UNAVAILABLE]" (SVG comment)
+          unavailable_marker: "ASSET_UNAVAILABLE"
+
+      # ── Pass 7 (FIX-036) — SVG quality guard ──
+      - id: SvgHasAbsoluteDimensions
+        description: "downloaded SVGs have absolute width/height attrs (not '100%'), otherwise naturalWidth=0 in browser — logo invisible"
+        check:
+          type: svg-absolute-dimensions
+          target_glob: "public/images/**/*.svg"
+          min_ratio: 0.8
+          # Decorative elements can legitimately be 100% (overlay ellipses, full-bleed shapes)
+          exclude_patterns:
+            - "decorative-ellipse"
+            - "decorative-shape"
+            - "decorative-vector"
+            - "noise-texture"
+            - "bg-"
+
+      # ── Pass 8 (FIX-037) — SVG viewBox required ──
+      - id: SvgValidViewBox
+        description: "downloaded SVGs have valid viewBox='minX minY W H' — without it browser cannot correctly scale (may render at natural size instead of width/height from <img>)"
+        check:
+          type: svg-valid-viewbox
+          target_glob: "public/images/**/*.svg"
+          min_ratio: 0.8
+          exclude_patterns:
+            - "noise-texture"
+
+      # ── Pass 9 (FIX-038) — PNG icons/logos have alpha channel ──
+      - id: PngIconsHaveTransparency
+        description: "warn if PNG named icon-*/logo-* has no alpha channel (colorType 4 or 6). Without alpha the icon renders on white background instead of blending with dark section"
+        check:
+          type: png-has-alpha
+          target_glob: "public/images/**/*.png"
+          name_patterns: ["icon-", "logo-"]
+          severity: warn
+
+  # ── PHASE_PLAN_LITE (bash, not LLM) ───────────────────────────────────────
+  PHASE_PLAN_LITE:
+    agent: "bash (generate-plan-lite.sh)"
+    consumes:
+      - path: "{FEATURE_DIR}/spec.md"
+      - path: "{FEATURE_DIR}/figma-extract/_index.md"
+    produces:
+      - path: "{FEATURE_DIR}/plan.md"
+    post_conditions:
+      - id: PlanMdPresent
+        description: "plan.md created and > 500 bytes"
+        check:
+          type: min-file-size
+          target: "{FEATURE_DIR}/plan.md"
+          min_bytes: 500
+
+      - id: NoTemplatePlaceholdersLeaked
+        description: "plan.md must not contain unrendered {TECH_STACK}, {SECTION_COMPONENTS}, etc."
+        check:
+          type: grep-absent
+          target: "{FEATURE_DIR}/plan.md"
+          patterns:
+            - '\{TECH_STACK\}'
+            - '\{SECTIONS_TABLE\}'
+            - '\{SECTION_COMPONENTS\}'
+            - '\{FEATURE_NAME\}'
+            - '\{DATE\}'
+            - '\{CONTRACTS\}'
+            - '\{CONSTITUTION_PRINCIPLES\}'
+
+  # ── PHASE_UI (ui-plan) ────────────────────────────────────────────────────
+  PHASE_UI:
+    agent: apeekkit.ui-plan
+    consumes:
+      - path: "{FEATURE_DIR}/spec.md"
+      - path: "{FEATURE_DIR}/plan.md"
+      - path: "{FEATURE_DIR}/figma-extract/*.md"
+        include_mobile: true
+    produces:
+      - path: "{FEATURE_DIR}/ui/*.md"
+        cardinality: "1..n"
+    post_conditions:
+      - id: UiIndexPresent
+        description: "ui/_index.md created"
+        check:
+          type: file-exists
+          target: "{FEATURE_DIR}/ui/_index.md"
+
+      - id: MobileLayoutForEveryMobileExtract
+        description: "for each figma-extract/{X}_mobile.md — ui/{X}.md MUST have 'Layout (mobile)' section"
+        check:
+          type: conditional-section
+          source_glob: "{FEATURE_DIR}/figma-extract/*_mobile.md"
+          target_template: "{FEATURE_DIR}/ui/{stem}.md"
+          required_section_pattern: '^##\s+Layout\s*\(mobile\)'
+
+      - id: UiFilesCoverDesktopSections
+        description: "for each figma-extract/{X}.md (not _mobile) MUST have ui/{X}.md"
+        check:
+          type: file-bijection
+          source_glob: "{FEATURE_DIR}/figma-extract/*.md"
+          source_exclude: ["_index.md", "*_mobile.md"]
+          target_template: "{FEATURE_DIR}/ui/{stem}.md"
+
+      # ── Pass 5 (FIX-032) — prevent loss of absolute coordinates between extract and spec ──
+      - id: AbsolutePositionsPreserved
+        description: "if figma-extract/{X}.md has ≥4 absolute coordinates (abs, left=N, top=N), ui/{X}.md must preserve them"
+        check:
+          type: positions-preserved
+          source_glob: "{FEATURE_DIR}/figma-extract/*.md"
+          source_exclude: ["_index.md", "*_mobile.md"]
+          target_template: "{FEATURE_DIR}/ui/{stem}.md"
+          # Pattern that counts absolute coordinates in figma-extract (primary format)
+          source_position_pattern: '\babs,\s*(?:x|left)=-?\d+'
+          min_source_positions: 4
+          # Target may represent coords as markdown table (| X | Y |) OR Tailwind arbitrary classes (left-[Npx])
+          target_position_patterns:
+            - '\babs,\s*(?:x|left)=-?\d+'
+            - '\bleft-\[-?\d+px\]'
+            - '\|\s*x\s*\|\s*y\s*\|'
+            - '\|\s*X\s*\|\s*Y\s*\|'
+            - 'absolute\s+left-\['
+          min_target_ratio: 0.6
+
+  # ── PHASE_TASKS_LITE (bash, not LLM) ──────────────────────────────────────
+  PHASE_TASKS_LITE:
+    agent: "bash (generate-tasks-lite.sh)"
+    consumes:
+      - path: "{FEATURE_DIR}/ui/*.md"
+    produces:
+      - path: "{FEATURE_DIR}/tasks.md"
+    post_conditions:
+      - id: TasksMdPresent
+        description: "tasks.md created and > 500 bytes"
+        check:
+          type: min-file-size
+          target: "{FEATURE_DIR}/tasks.md"
+          min_bytes: 500
+
+      - id: OneUITaskPerUIFile
+        description: "tasks.md contains one [UI] task per ui/*.md"
+        check:
+          type: count-match
+          source_glob: "{FEATURE_DIR}/ui/*.md"
+          source_exclude: ["_index.md"]
+          target: "{FEATURE_DIR}/tasks.md"
+          target_pattern: '\[UI\] Style (\w+)'
+          expect: equal
+
+      - id: TasksMdValidFormat
+        description: "tasks.md format — minimum 5 tasks `- [ ]`/`- [X]` TNNN"
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/tasks.md"
+          pattern: '^-\s+\[[xX ]\]\s+T[0-9]{3}'
+          min_count: 5
+
+  # ── PHASE_IMPLEMENT ───────────────────────────────────────────────────────
+  PHASE_IMPLEMENT:
+    agent: apeekkit.implement
+    consumes:
+      - path: "{FEATURE_DIR}/tasks.md"
+      - path: "{FEATURE_DIR}/ui/*.md"
+      - path: "{FEATURE_DIR}/plan.md"
+    produces:
+      - path: "src/components/sections/*.tsx"
+        cardinality: "1..n"
+    post_conditions:
+      - id: StubsForEveryUITask
+        description: "each [UI] task has a corresponding component file on disk"
+        check:
+          type: task-to-file-bijection
+          source: "{FEATURE_DIR}/tasks.md"
+          source_pattern: '\[UI\] Style \w+ in `(src/[\w./-]+\.tsx)`'
+
+      - id: StubsHaveStyleTodoMarkers
+        description: "stubs contain [STYLE_TODO] or [ASSET_TODO] (not yet styled)"
+        check:
+          type: grep-present
+          target_glob: "src/components/sections/*.tsx"
+          pattern: '\[(STYLE|ASSET)_TODO\]'
+          min_count: 1
+
+  # ── PHASE_IMPLEMENT_UI ────────────────────────────────────────────────────
+  PHASE_IMPLEMENT_UI:
+    agent: apeekkit.implement-ui
+    consumes:
+      - path: "{FEATURE_DIR}/ui/*.md"
+      - path: "{FEATURE_DIR}/figma-extract/*.md"
+        include_mobile: true
+      - path: "{FEATURE_DIR}/figma-extract/_index.md"
+    produces:
+      - path: "src/components/sections/*.tsx"
+    post_conditions:
+      - id: NoUnresolvedMarkers
+        description: "src/ must not have remaining [ASSET_TODO]/[STYLE_TODO]/[DIM_TODO] markers (FIX-036: [TEXT_TODO] removed — content-team signal, legitimate as rescue for NonEmptyTextNodes)"
+        check:
+          type: grep-absent
+          target_glob: "src/**/*.tsx"
+          patterns:
+            - '\[ASSET_TODO\]'
+            - '\[STYLE_TODO\]'
+            - '\[DIM_TODO\]'
+
+      - id: MobileContentNotJustStyling
+        description: "if figma desktop vs mobile have different item count → component MUST have content-branch (not just className override)"
+        check:
+          type: content-branch-present
+          source_desktop_glob: "{FEATURE_DIR}/figma-extract/*.md"
+          source_mobile_glob: "{FEATURE_DIR}/figma-extract/*_mobile.md"
+          source_exclude: ["_index.md"]
+          item_counter_patterns:
+            - '^###\s+Card\s+\d+'
+            - '^###\s+Item\s+\d+'
+            - 'card_\d+\s+"[^"]+"'
+            - 'Frame\s+\d+:\d+\s+\([^)]+\)\s+—\s+Card'
+          target_template: "src/components/sections/{kebab}.tsx"
+          only_when_count_differs: true
+          required_patterns_any:
+            - '\bmd:hidden\b'
+            - '\bhidden\s+md:'
+            - '\bmax-md:hidden\b'
+            - '\{\s*(isMobile|viewport|isMobileView)\s*\?'
+            - 'const\s+\w+_(MOBILE|DESKTOP)\s*=\s*\['
+          # FIX-027 Pass 3: reject style-only overrides (padding/font-size changes)
+          # as content-branch. max-md:text-sm is reflow, not content mismatch handling.
+          explicitly_not_enough:
+            - '\bmax-md:text-[a-z]'
+            - '\bmax-md:p[xy]?-\['
+            - '\bmax-md:gap-'
+            - '\bmax-md:flex-col\b'
+
+      # ── Pass 4 (FIX-028) — closes image/asset regression gap ──
+      - id: AssetMappingConsumed
+        description: "≥80% of paths from _index.md Asset Mapping are actually imported/used in src/"
+        check:
+          type: asset-usage-ratio
+          source: "{FEATURE_DIR}/figma-extract/_index.md"
+          source_section: "## Asset Mapping"
+          source_column: "Asset Path"
+          target_glob: "src/components/**/*.tsx"
+          match_type: "import-or-src-attribute"
+          min_usage_ratio: 0.8
+
+      - id: NoInventedFallbacks
+        description: "agents must not create fallback-visualizations (getAbbreviation, placeholder text, synthetic SVG)"
+        check:
+          type: grep-absent
+          target_glob: "src/components/sections/*.tsx"
+          patterns:
+            # Placeholder / fallback helper functions
+            - '\bfunction getAbbreviation\b'
+            - '\bconst getAbbreviation\b'
+            - '\bfunction getInitials\b'
+            - '\bconst getInitials\b'
+            - '\.substring\(0,\s*[12]\)\.toUpperCase\(\)'
+            # Placeholder text strings
+            - '"Article Title"'
+            - "'Article Title'"
+            - '"Lorem ipsum'
+            - "'Lorem ipsum"
+            - '"Sample .*"'
+            - '\bplaceholder\s*:\s*["\x27].*article.*["\x27]'
+            # Suspicious solid-colored placeholders for what should be images
+            # (bg-[#xxxxxx] on an element sized like a card cover/panel)
+            # Note: this is heuristic — may false-positive on intentional backgrounds.
+            # Enabled only if no actual <img>/<Image> in the section (enforced via AssetMappingConsumed below)
+
+      # ── Pass 8 (FIX-037) — line-height drift warning ──
+      - id: LineHeightExplicit
+        description: "warn if h1/h2/h3 without explicit leading-* class: Tailwind default = 1.5, Figma normal ≈ 1.37 → +3px drift per text element (cumulative +9-12px per section)"
+        check:
+          type: line-height-explicit
+          target_glob: "src/components/sections/*.tsx"
+          min_ratio: 0.6
+          severity: warn
+
+      # ── Pass 8 (FIX-037) — body overflow-x guard ──
+      - id: BodyOverflowXHidden
+        description: "warn if globals.css/layout.tsx does not declare overflow-x: hidden on body/html — decorative absolute elements may cause horizontal page scroll"
+        check:
+          type: body-overflow-x-hidden
+          severity: warn
+
+      # ── Pass 7 (FIX-036) — forbid empty text nodes in component headings ──
+      - id: NonEmptyTextNodes
+        description: "h1/h2/h3 in components have non-empty textContent OR [TEXT_TODO] marker in JSX comment nearby (Pass 4 NoInventedFallbacks forbids 'Article Title', but empty string passes silently → visually invisible)"
+        check:
+          type: non-empty-text-nodes
+          target_glob: "src/components/sections/*.tsx"
+          todo_marker: "TEXT_TODO"
+
+      # ── Pass 9 (FIX-038) — responsive collision check ──
+      - id: SumOfFixedChildrenFitsParent
+        description: "warn if abs-positioned elements with fixed widths (left-[N]+w-[W] + right-[R]+w-[V]) may collectively overlap at viewport smaller than Figma 1920. AST-lite regex heuristic — catches CTA-style collisions"
+        check:
+          type: sum-of-fixed-children
+          target_glob: "src/components/sections/*.tsx"
+          container_width: 1360 # viewport 1520 − 160 Container padding
+          safety_margin: 32
+          severity: warn
+
+      # ── Pass 5 (FIX-032) — enforce max-width container on sections ──
+      - id: ContainerComponentUsed
+        description: "≥80% of sections wrap content in <Container> OR use max-w-[...] (do not stretch to 100% viewport)"
+        check:
+          type: container-or-maxwidth
+          target_glob: "src/components/sections/*.tsx"
+          # Acceptable patterns (either/or):
+          patterns_either:
+            # Shared Container component
+            - '\bfrom\s+["\x27]@/components/shared/Container["\x27]'
+            # OR explicit max-width Tailwind class
+            - 'max-w-\['
+          min_ratio: 0.8
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # FULL pipeline phases (Pass 2 / FIX-026)
+  # ══════════════════════════════════════════════════════════════════════════
+  #
+  # FULL pipeline order:
+  #   SPECIFY → FLOW_ANALYSIS → PLAN → UI → TASKS → TASKS_REVIEW → IMPLEMENT
+  #     → VERIFY → AUDIT → FIX → DONE
+  #
+  # SPECIFY, UI, IMPLEMENT determined above (shared with LANDING).
+
+  # ── PHASE_VERIFY_VISUAL (landing) ─────────────────────────────────────────
+  # Pass 4 (FIX-028) — VisualReportPresent (block) closes v2 blind spot:
+  # in v2 pipeline skipped fix-visual → pipeline COMPLETE without verify-visual report →
+  # CTA layout overflow was not caught. Now report is mandatory.
+  PHASE_VERIFY_VISUAL:
+    agent: apeekkit.verify-visual
+    consumes:
+      - path: "src/components/sections/*.tsx"
+      - path: "{FEATURE_DIR}/figma-extract/*.md"
+        include_mobile: true
+      - path: "{FEATURE_DIR}/ui/*.md"
+    produces:
+      - path: "{FEATURE_DIR}/verification/report-visual.md"
+        required: true
+      - path: "{FEATURE_DIR}/verification/screenshots/*.png"
+        cardinality: "10..n"
+    post_conditions:
+      - id: VisualReportPresent
+        description: "verification/report-visual.md must be created — pipeline cannot COMPLETE without visual verify"
+        check:
+          type: file-exists
+          target: "{FEATURE_DIR}/verification/report-visual.md"
+
+      - id: ScreenshotsGenerated
+        description: "minimum 6 screenshots (3 viewports × 2+ sections)"
+        check:
+          type: grep-present
+          target_glob: "{FEATURE_DIR}/verification/screenshots/*.png"
+          pattern: "."
+          min_count: 6
+
+      # ── Pass 9 (FIX-038) — multi-viewport coverage ──
+      - id: MultiViewportCoverage
+        description: "warn if verify-visual report did not cover enough viewports. Fixed-pixel Figma layout often breaks between 1520 and 1920 — intermediate breakpoints (1280/1440/1700) needed to catch responsive bugs early"
+        check:
+          type: multi-viewport-coverage
+          target: "{FEATURE_DIR}/verification/report-visual.md"
+          required_viewports: [375, 768, 1280, 1440, 1520, 1700, 1920]
+          min_covered: 5
+          severity: warn
+
+  # ── PHASE_FIX_VISUAL (landing) ────────────────────────────────────────────
+  PHASE_FIX_VISUAL:
+    agent: apeekkit.fix-visual
+    consumes:
+      - path: "{FEATURE_DIR}/verification/report-visual.md"
+      - path: "src/components/sections/*.tsx"
+    produces:
+      - path: "src/**/*.tsx"
+      - path: "{FEATURE_DIR}/verification/fix-visual-log.md"
+        required: false
+    post_conditions:
+      - id: NoCriticalRemainingVisual
+        description: "after fix-visual cycle, report-visual.md must not have open findings at specified severity levels. Default — CRITICAL only. Strict projects can expand to ['CRITICAL', 'HIGH'] via project-local YAML override (FIX-037)."
+        check:
+          type: visual-severity-guard
+          target: "{FEATURE_DIR}/verification/report-visual.md"
+          severity_levels: ["CRITICAL"] # add 'HIGH' for strict mode
+
+  # ── PHASE_FLOW_ANALYSIS ────────────────────────────────────────────────────
+  PHASE_FLOW_ANALYSIS:
+    agent: apeekkit.flow-analysis
+    consumes:
+      - path: "{FEATURE_DIR}/spec.md"
+    produces:
+      - path: "{FEATURE_DIR}/spec.md" # modifies spec in-place with ### Flow Analysis section
+    post_conditions:
+      - id: SpecMdStillPresent
+        description: "flow-analysis must not delete spec.md"
+        check:
+          type: file-exists
+          target: "{FEATURE_DIR}/spec.md"
+
+  # ── PHASE_PLAN (FULL) ──────────────────────────────────────────────────────
+  PHASE_PLAN:
+    agent: apeekkit.plan
+    consumes:
+      - path: "{FEATURE_DIR}/spec.md"
+    produces:
+      - path: "{FEATURE_DIR}/plan.md"
+        required: true
+      - path: "{FEATURE_DIR}/research.md"
+        required: false
+      - path: "{FEATURE_DIR}/data-model.md"
+        required: false
+      - path: "{FEATURE_DIR}/contracts/*.md"
+        required: false
+    post_conditions:
+      - id: PlanMdPresent
+        description: "plan.md created and > 500 bytes"
+        check:
+          type: min-file-size
+          target: "{FEATURE_DIR}/plan.md"
+          min_bytes: 500
+
+      - id: PlanHasTechStackSection
+        description: "plan.md contains '## Technical Context' or '## Stack' (tech stack ref)"
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/plan.md"
+          pattern: '^##\s+(Technical Context|Stack|Tech Stack|Technology Stack)'
+          min_count: 1
+
+      - id: PlanHasProjectStructure
+        description: "plan.md contains '## Project Structure' (or equivalent)"
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/plan.md"
+          pattern: '^##\s+(Project Structure|Structure|Project Structure|File Structure)'
+          min_count: 1
+
+  # ── PHASE_TASKS (FULL) ─────────────────────────────────────────────────────
+  PHASE_TASKS:
+    agent: apeekkit.tasks
+    consumes:
+      - path: "{FEATURE_DIR}/plan.md"
+      - path: "{FEATURE_DIR}/spec.md"
+      - path: "{FEATURE_DIR}/ui/*.md"
+        required: false
+      - path: "{FEATURE_DIR}/data-model.md"
+        required: false
+      - path: "{FEATURE_DIR}/contracts/*.md"
+        required: false
+    produces:
+      - path: "{FEATURE_DIR}/tasks.md"
+        required: true
+    post_conditions:
+      - id: TasksMdPresent
+        description: "tasks.md created and > 500 bytes"
+        check:
+          type: min-file-size
+          target: "{FEATURE_DIR}/tasks.md"
+          min_bytes: 500
+
+      - id: TasksMdValidFormat
+        description: "tasks.md contains minimum 5 tasks `- [ ] TNNN`"
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/tasks.md"
+          pattern: '^-\s+\[[xX ]\]\s+T[0-9]{3}'
+          min_count: 5
+
+      - id: TasksReferToUserStories
+        description: "tasks are marked with [USn] marker (sorted by user stories)"
+        check:
+          type: grep-present
+          target: "{FEATURE_DIR}/tasks.md"
+          pattern: '\[US\d+\]'
+          min_count: 1
+
+  # ── PHASE_TASKS_REVIEW ─────────────────────────────────────────────────────
+  PHASE_TASKS_REVIEW:
+    agent: apeekkit.tasks-review
+    consumes:
+      - path: "{FEATURE_DIR}/tasks.md"
+      - path: "{FEATURE_DIR}/spec.md"
+    produces:
+      - path: "{FEATURE_DIR}/verification/tasks-review.md"
+        required: true
+    post_conditions:
+      - id: TasksReviewPresent
+        description: "verification/tasks-review.md created"
+        check:
+          type: min-file-size
+          target: "{FEATURE_DIR}/verification/tasks-review.md"
+          min_bytes: 200
+
+  # ── PHASE_VERIFY (modular: structural + behavioral + focused + boundary) ───
+  PHASE_VERIFY:
+    agent: apeekkit.verify
+    consumes:
+      - path: "{FEATURE_DIR}/tasks.md"
+      - path: "{FEATURE_DIR}/spec.md"
+      - path: "{FEATURE_DIR}/plan.md"
+      - path: "src/**/*.{ts,tsx,js,jsx}"
+    produces:
+      - path: "{FEATURE_DIR}/verification/report-structural.md"
+        required: true
+      - path: "{FEATURE_DIR}/verification/report-behavioral.md"
+        required: false
+      - path: "{FEATURE_DIR}/verification/report-focused.md"
+        required: false
+      - path: "{FEATURE_DIR}/verification/report.md"
+        required: true
+    post_conditions:
+      - id: StructuralReportPresent
+        description: "verification/report-structural.md created"
+        check:
+          type: file-exists
+          target: "{FEATURE_DIR}/verification/report-structural.md"
+
+      - id: MergedReportPresent
+        description: "verification/report.md (merged) created"
+        check:
+          type: file-exists
+          target: "{FEATURE_DIR}/verification/report.md"
+
+  # ── PHASE_AUDIT ────────────────────────────────────────────────────────────
+  PHASE_AUDIT:
+    agent: apeekkit.audit-spec
+    consumes:
+      - path: "{FEATURE_DIR}/verification/report.md"
+      - path: "{FEATURE_DIR}/spec.md"
+      - path: "src/**/*.{ts,tsx,js,jsx}"
+    produces:
+      - path: "{FEATURE_DIR}/verification/report-audit.md"
+        required: true
+    post_conditions:
+      - id: AuditReportPresent
+        description: "verification/report-audit.md created"
+        check:
+          type: file-exists
+          target: "{FEATURE_DIR}/verification/report-audit.md"
+
+  # ── PHASE_FIX ──────────────────────────────────────────────────────────────
+  PHASE_FIX:
+    agent: apeekkit.fix
+    consumes:
+      - path: "{FEATURE_DIR}/verification/report.md"
+      - path: "{FEATURE_DIR}/verification/report-audit.md"
+        required: false
+    produces:
+      - path: "{FEATURE_DIR}/verification/report-reverify.md"
+        required: false
+      - path: "src/**/*.{ts,tsx,js,jsx}" # may modify code
+    post_conditions:
+      - id: NoCriticalRemainingInReport
+        description: "after fix — report.md (or re-verify report) must not have CRITICAL issues"
+        check:
+          type: grep-absent
+          target: "{FEATURE_DIR}/verification/report-reverify.md"
+          patterns:
+            - '^\s*\|\s*CRITICAL\s*\|' # table row with CRITICAL
+            - 'severity:\s*CRITICAL'

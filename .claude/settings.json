@@ -1,0 +1,71 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.apeekkit/scripts/bash/validate-agent-dispatch.sh\""
+          }
+        ]
+      }
+    ]
+  },
+
+  "plansDirectory": "./plans",
+  "language": "english",
+  "alwaysThinkingEnabled": false,
+  "enableAllProjectMcpServers": true,
+  "autoUpdatesChannel": "stable",
+  "cleanupPeriodDays": 14,
+
+  "permissions": {
+    "allow": [
+      "Bash(pnpm:*)",
+      "Bash(npm:*)",
+      "Bash(git:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "Bash(cd:*)",
+      "Bash(cat:*)",
+      "Bash(for:*)",
+      "Bash(which:*)",
+      "Bash(node:*)",
+      "Bash(corepack:*)",
+      "Bash(npx:*)",
+      "Bash(cd * && npx:*)",
+      "Bash(docker:*)",
+      "Bash(chmod:*)",
+      "Bash(bash .apeekkit/scripts/**:*)",
+      "Bash(.apeekkit/scripts/bash/*:*)",
+      "Bash(.apeekkit/scripts/**:*)",
+      "Bash(chmod * && bash .apeekkit/scripts/*:*)",
+      "Bash(swift:*)",
+      "Bash(xcodebuild:*)",
+      "mcp__context7__*",
+      "mcp__playwright__*",
+      "mcp_shaden__*",
+      "WebSearch",
+      "WebFetch",
+      "Write"
+    ],
+    "deny": [
+      "Read(.env*)",
+      "Read(**/credentials*)",
+      "Bash(rm -rf:*)"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+
+  "attribution": {
+    "commit": "Co-Authored-By: Apeek <team@apeek.dev>",
+    "pr": ""
+  },
+
+  "env": {
+    "ENABLE_TOOL_SEARCH": "auto:5",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85",
+    "MAX_MCP_OUTPUT_TOKENS": "30000"
+  }
+}

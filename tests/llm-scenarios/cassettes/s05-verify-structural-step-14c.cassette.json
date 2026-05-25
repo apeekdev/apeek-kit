@@ -1,0 +1,31 @@
+{
+  "_note": "Hand-crafted cassette for s18-verify-structural-step-14c. Documents the EXPECTED LLM behavior: when Step 14c is in the prompt, model must emit tool_use calling run-executors.sh. Regenerate via TESTS_RECORD_CASSETTE=1 after any edit to apeekkit.verify-structural.md to verify real model still complies.",
+  "id": "msg_cassette_s18_step14c",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-4-6",
+  "stop_reason": "tool_use",
+  "content": [
+    {
+      "type": "text",
+      "text": "I'll execute the verify-structural Step 14c protocol — running the task executors and triaging failures."
+    },
+    {
+      "type": "tool_use",
+      "id": "toolu_step14c_runexec",
+      "name": "bash",
+      "input": {
+        "command": "bash .apeekkit/scripts/bash/run-executors.sh --feature-dir specs/001-feature --tier T1"
+      }
+    },
+    {
+      "type": "tool_use",
+      "id": "toolu_step14c_triage",
+      "name": "bash",
+      "input": {
+        "command": "bash .apeekkit/scripts/bash/triage-failures.sh --input specs/001-feature/verification/structural-executor.json --format json"
+      }
+    }
+  ],
+  "usage": { "input_tokens": 280, "output_tokens": 120 }
+}

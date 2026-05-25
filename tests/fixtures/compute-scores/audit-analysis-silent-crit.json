@@ -1,0 +1,23 @@
+{
+  "feature": "s17-probe-silent-crit",
+  "breakdown": {
+    "pipeline": {
+      "phaseCompliance": 9,
+      "silentRecall": 5,
+      "artifactCompleteness": 8,
+      "mechanicalReliability": 7,
+      "attentionDecay": 8,
+      "fixLoopEffectiveness": 6
+    },
+    "feature": {
+      "specFidelity": 9,
+      "severity": 8,
+      "testCoverage": 7,
+      "nonRegression": 8,
+      "codeHygiene": 9
+    }
+  },
+  "bugs": [
+    { "id": "B-001", "severity": "CRITICAL", "loudness": "SILENT_BOMB", "fixability": 0.1 }
+  ]
+}

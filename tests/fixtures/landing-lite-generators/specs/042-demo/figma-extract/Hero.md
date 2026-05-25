@@ -1,0 +1,1 @@
+# Hero (fixture stub)

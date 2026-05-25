@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-04-28T06:31:41Z",
+  "apeekkit_ref": "05b795b",
+  "threshold_multiplier": 1.20,
+  "note": "Fail S02 if any file exceeds line_count * threshold_multiplier, or if total grows past total * threshold_multiplier.",
+  "files": {
+    "apeekkit.asset-download.md": 213,
+    "apeekkit.audit-spec.md": 269,
+    "apeekkit.constitution.md": 209,
+    "apeekkit.decompose.md": 314,
+    "apeekkit.figma-extract.md": 434,
+    "apeekkit.fix-visual.md": 208,
+    "apeekkit.fix.md": 479,
+    "apeekkit.flow-analysis.md": 277,
+    "apeekkit.implement-ui.md": 436,
+    "apeekkit.implement.md": 771,
+    "apeekkit.orchestrate.md": 2040,
+    "apeekkit.plan.md": 374,
+    "apeekkit.research-epic.md": 171,
+    "apeekkit.specify.md": 272,
+    "apeekkit.tasks-review.md": 176,
+    "apeekkit.tasks.md": 424,
+    "apeekkit.ui-plan.md": 313,
+    "apeekkit.ui.md": 1183,
+    "apeekkit.verify-behavioral.md": 222,
+    "apeekkit.verify-boundary.md": 231,
+    "apeekkit.verify-structural.md": 372,
+    "apeekkit.verify-ui.md": 488,
+    "apeekkit.verify-visual.md": 221,
+    "apeekkit.verify.md": 156
+  },
+  "total_lines": 10300
+}

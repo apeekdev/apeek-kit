@@ -1,0 +1,15 @@
+{
+  "_note": "Hand-crafted cassette for s24-test-reviewer-contract. Validates the JSON contract of apeekkit.test-reviewer (FIX-034b). Regenerate via TESTS_RECORD_CASSETTE=1 after any edit to apeekkit.test-reviewer.md that changes the output schema.",
+  "id": "msg_cassette_s24_reviewer_contract",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-4-6",
+  "stop_reason": "end_turn",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"issue_id\": \"V-007\",\n  \"verdict\": \"REJECTED\",\n  \"reason\": \"Skeleton asserts dispatch type 'message_saved', which is the pre-fix buggy value — evidence explicitly names 'result_card' as the target the caller reads.\",\n  \"alternative_suggestion\": \"expect(store.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'result_card' }))\"\n}"
+    }
+  ],
+  "usage": { "input_tokens": 320, "output_tokens": 95 }
+}

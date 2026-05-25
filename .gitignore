@@ -1,1 +1,42 @@
+# Dependencies
+node_modules
+
+# Build outputs
+**/dist/
+**/build/
+**/out/
+
+# VCS / IDE
+.git/
+.vscode/
+.idea/
+
+# Env / secrets
+.env*
+!.env.local
+
+# Logs
+**/logs/
+*.log
+
+# OS junk
 .DS_Store
+Thumbs.db
+
+# apeek-kit runtime
+.apeekkit/cache/
+.apeekkit/scripts/**/*.log
+.apeekkit/scripts/**/*.out
+*.tmp
+
+# Claude Code
+.claude/settings.local.json
+
+# Playwright MCP artifacts
+.playwright-mcp/
+
+# Verification screenshots (root-level PNGs)
+/*.png
+
+# Test dependencies
+.bats-core/

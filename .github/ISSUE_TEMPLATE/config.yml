@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question / discussion
+    url: https://github.com/apeekdev/apeek-kit/discussions
+    about: For "how do I do X" questions, architecture discussions, and ideas before filing a feature request.
+  - name: Code of Conduct
+    url: https://github.com/apeekdev/apeek-kit/blob/main/CODE_OF_CONDUCT.md
+    about: Community expectations for participants.

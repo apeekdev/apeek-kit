@@ -1,0 +1,12 @@
+{
+  "name": "apeek-kit-tests-llm",
+  "version": "0.0.0",
+  "private": true,
+  "description": "LLM integration scenarios for the apeek-kit tests. Separate package.json so the bash test suite stays zero-dependency.",
+  "scripts": {
+    "test": "node run-llm-test.js s10-test-reviewer.spec.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0"
+  }
+}
