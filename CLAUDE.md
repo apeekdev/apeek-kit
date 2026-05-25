@@ -125,7 +125,7 @@ Flags: `--resume`, `--from PHASE_X`, `--no-intake`, `--no-behavioral`, `--no-rev
 
 ## Constitution
 
-Modular blocks in `.apeekkit/configs/constitutions/blocks/` — 41 atomic blocks across 8 categories (stack, data, security, ux-ui, principles, build-deploy, developing, bootstrap). 2 presets:
+Modular blocks in `.apeekkit/configs/constitutions/blocks/` — 40 atomic blocks across 8 categories (stack, data, security, ux-ui, principles, build-deploy, developing, bootstrap). 2 presets:
 
 - `preset-web-fullstack.md` — Postgres + Express/Next + Docker
 - `preset-frontend-demo-mvp.md` — frontend MVP demo
@@ -179,12 +179,12 @@ Key utilities:
 ```
 .claude/commands/                       # 28 slash commands (all apeekkit.*.md)
 .apeekkit/
-├── configs/constitutions/              # 41 modular blocks + 2 presets
+├── configs/constitutions/              # 40 modular blocks + 2 presets
 ├── memory/constitution.md              # Project principles
 ├── scripts/bash/                       # 27 utility scripts (--json API)
 ├── contracts/                          # phase-contracts.yaml
 └── templates/                          # 23 templates (spec, plan, tasks, audit, ui, ...)
-specs/NNN-feature/                      # Created by `create-new-feature.sh` or `/specify`
+specs/NNN-feature/                      # Created by `create-new-feature.sh` or `/apeekkit.specify`
 tests/                           # 138 BATS unit + 42 integration scenarios
 docs/                                   # index, phases
 ```

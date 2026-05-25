@@ -209,24 +209,3 @@ Minimize shadows — prefer borders for separation in dense layouts.
 8. **Missing tabular-nums** — all numeric columns and KPIs MUST use `tabular-nums`
 9. **Wide forms without columns** — use `grid-cols-2` or `grid-cols-3` to reduce vertical scroll
 10. **Single-metric cards taking full width** — KPI cards should be in `grid-cols-3` or `grid-cols-4`
-
----
-
-## 7. Checklist
-
-- [ ] Buttons `h-8` (sm) default — `h-7` for inline table actions
-- [ ] Inputs `h-9` with `text-sm`
-- [ ] Card padding `p-3` or `p-4` — never `p-8`
-- [ ] Between fields: `space-y-3` or `space-y-4`
-- [ ] Between sections: `space-y-5` or `space-y-6`
-- [ ] Page title `text-2xl font-bold tracking-tight`
-- [ ] Body text `text-sm` (14px)
-- [ ] Cards `rounded-lg`, buttons `rounded-md`
-- [ ] Cards use `border` not `shadow` for separation
-- [ ] Page padding: `px-4 md:px-6 lg:px-8` / `py-4 lg:py-6`
-- [ ] Data tables: `h-10` rows, `text-sm` cells, `px-3` padding
-- [ ] Numeric values use `tabular-nums`
-- [ ] KPI cards in `grid-cols-3` or `grid-cols-4`
-- [ ] Forms use multi-column layout where possible
-- [ ] All spacing on 4px grid
-- [ ] Dark mode works (CSS variables, borders over shadows)

@@ -11,7 +11,7 @@
 #      styled landing (no markers remaining, mobile content-branch present)
 #   B. Content-mismatch regression — revert competencies.tsx to desktop-only
 #      (no md:hidden content-branch) → `MobileContentNotJustStyling` fails
-#   C. Cyrillic-font regression — swap Onest → Bricolage Grotesque in layout.tsx
+#   C. Font-subset regression — swap Onest → Bricolage Grotesque in layout.tsx
 #
 # Pure bash — no LLM, no Figma MCP. Uses pre-recorded figma-extract fixture data.
 set -euo pipefail

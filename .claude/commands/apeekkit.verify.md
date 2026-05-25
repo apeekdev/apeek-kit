@@ -30,9 +30,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Language
 
-All **produced project documentation** MUST be written in **English**.
-Source operational artifacts MUST remain in English.
-Do **NOT** translate product/service names, technology names, library/framework names, acronyms.
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
 
 ## Architecture (ADR-011)
 

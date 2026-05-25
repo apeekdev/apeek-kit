@@ -27,15 +27,7 @@ The first positional argument is the **feature description** (e.g., `"Add JWT au
 
 ## Language
 
-All **produced project documentation** (new files you create or updates you write into markdown docs) MUST be written in **English**.
-
-Source operational artifacts MUST remain in English:
-
-- Commands (`.claude/commands/**`)
-- Memory (`.apeekkit/memory/**`)
-- Document templates (`.apeekkit/templates/**`)
-
-Do **NOT** translate product/service names, technology names, library/framework names, acronyms, or other proper technical terms—keep their original spelling (typically English).
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
 
 ## Implementation: `runSubagent()` = Agent tool
 
@@ -538,7 +530,7 @@ attempt: failCount.retries[agent] || 1 // which attempt (1 = first try)
 
 **Proxy metrics** (recorded alongside, to correlate with token consumption):
 
-- `contextPromptChars`: Approximate input tokens ≈ chars / 3.5 (English) or chars / 2 (Russian/mixed)
+- `contextPromptChars`: Approximate input tokens ≈ chars / 3.5 (Latin script) or chars / 2 (non-Latin or mixed scripts)
 - `responseChars`: Approximate output tokens ≈ chars / 3.5
 - `durationSec`: Wall-clock time — correlates with compute cost and agent complexity
 - `artifactFilesRead`: Count of files the context prompt references (from `accumulatedContext`)

@@ -25,11 +25,11 @@
 
 <!--
   These are used as few-shot examples for the SkillRouter LLM classifier.
-  Include both English and Russian examples. Aim for 5-10 diverse phrasings.
+  Include examples in the project's primary language(s). Aim for 5-10 diverse phrasings.
 -->
 
-- "[example user message in Russian]"
-- "[example user message in English]"
+- "[example user message]"
+- "[example user message — alternative phrasing]"
 - "[another phrasing]"
 
 ### Anti-patterns (NOT this skill)

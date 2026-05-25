@@ -17,7 +17,7 @@ Expected format:
 
 ## Language
 
-All **produced project documentation** MUST be in **English** (Asset Mapping descriptions, diagnostic messages). Source artifacts (paths, file-names) stay in English/kebab-case.
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
 
 ## Outline
 

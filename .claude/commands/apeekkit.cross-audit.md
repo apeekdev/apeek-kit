@@ -28,15 +28,7 @@ Strip the mode flag from arguments before passing to the setup script.
 
 ## Language
 
-All **produced project documentation** (new files you create or updates you write into markdown docs) MUST be written in **English**.
-
-Source operational artifacts MUST remain in English:
-
-- Commands (`.claude/commands/**`)
-- Memory (`.apeekkit/memory/**`)
-- Document templates (`.apeekkit/templates/**`)
-
-Do **NOT** translate product/service names, technology names, library/framework names, acronyms, or other proper technical terms—keep their original spelling.
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
 
 ## Goal
 

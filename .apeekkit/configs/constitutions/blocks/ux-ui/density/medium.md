@@ -209,22 +209,3 @@ Subtle shadow hierarchy — borders for dense areas, shadows for elevated elemen
 9. **Full-width forms without max-width** — always `max-w-xl` or `max-w-2xl`
 10. **Single-column forms when data fits side-by-side** — use `grid-cols-2` for related field pairs
 
----
-
-## 7. Checklist
-
-- [ ] Buttons `h-9` (default) — `h-10` for primary CTAs
-- [ ] Inputs `h-10` with `text-sm`
-- [ ] Card padding `p-5` or `p-6` — never `p-3` or `p-8`
-- [ ] Between fields: `space-y-4` or `space-y-5`
-- [ ] Between sections: `space-y-8`
-- [ ] Page title `text-3xl font-bold tracking-tight`
-- [ ] Body text `text-sm` (14px)
-- [ ] Cards `rounded-xl`, buttons `rounded-lg`
-- [ ] Interactive cards `hover:shadow-md transition-shadow`
-- [ ] Page padding: `px-5 md:px-8 lg:px-10` / `py-6 lg:py-10`
-- [ ] Data tables: `h-12` rows, `text-sm` cells, `px-4` padding
-- [ ] Numeric values use `tabular-nums`
-- [ ] Forms use two-column layout for related field pairs
-- [ ] All spacing on 4px grid
-- [ ] Dark mode works (CSS variables)

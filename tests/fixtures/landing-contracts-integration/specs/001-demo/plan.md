@@ -37,5 +37,5 @@ Hero, Competencies.
 ## Constraints
 
 - Container max-width: 1440px (desktop); responsive breakpoints at 768px.
-- Cyrillic font subset must be included in font-loading config for ru-RU strings.
+- Extended Latin font subset must be included in font-loading config for non-ASCII strings.
 - No client-side JS state — pure static layout per ADR-011 landing mode.

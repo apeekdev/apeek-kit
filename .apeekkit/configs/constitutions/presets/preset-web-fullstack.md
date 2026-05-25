@@ -45,10 +45,9 @@ Default constitution template for web service projects. Used by `/apeekkit.const
 | principles | [governance.md](../blocks/principles/governance.md) |
 | build-deploy | [nginx-reverse.md](../blocks/build-deploy/nginx-reverse.md) |
 | build-deploy | [environments.md](../blocks/build-deploy/environments.md) |
-| build-deploy | [env-local.md](../blocks/build-deploy/env-local.md) |
 | build-deploy | [docker.md](../blocks/build-deploy/docker.md) |
 | build-deploy | [docker-compose.md](../blocks/build-deploy/docker-compose.md) |
 | build-deploy | [https.md](../blocks/build-deploy/https.md) |
-| build-deploy | [gitlabci.md](../blocks/build-deploy/gitlabci.md) |
+| build-deploy | [gitlab-ci.md](../blocks/build-deploy/gitlab-ci.md) |
 | bootstrap | [bootstrap-rules.md](../blocks/bootstrap/bootstrap-rules.md) |
 

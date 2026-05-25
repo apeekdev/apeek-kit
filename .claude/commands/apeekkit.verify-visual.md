@@ -26,7 +26,7 @@ $ARGUMENTS
 
 ## Language
 
-All produced project documentation MUST be written in English.
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
 
 ## Outline
 

@@ -12,4 +12,4 @@ https://www.figma.com/design/mock-landing-file/Example-Landing?node-id=101-0
 ## Copy Requirements
 - Headline: "Transform Your Business"
 - CTA: "Get Started Free"
-- Russian locale support required
+- Multi-locale support required (extended Latin scripts)

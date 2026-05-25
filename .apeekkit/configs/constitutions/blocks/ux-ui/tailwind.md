@@ -103,17 +103,3 @@ Standard state class patterns — use consistently across all components:
 | Hardcoded pixel values | Breaks scale | Tailwind spacing scale tokens |
 | `opacity-0 pointer-events-none` for hiding | Accessibility issues | Conditional rendering or `hidden` |
 
-## 10. Checklist
-
-- [ ] Zero arbitrary color values — all from design tokens
-- [ ] Zero arbitrary spacing values — all from Tailwind scale
-- [ ] All conditional classes use `cn()` helper
-- [ ] Multi-variant components use `cva`
-- [ ] Responsive classes follow mobile-first order
-- [ ] No custom CSS files added (or justified exception documented)
-- [ ] Dark mode uses semantic tokens, not `dark:` pairs
-- [ ] Focus states use `focus-visible:`, not `focus:`
-- [ ] All transitions use appropriate `transition-*` class
-- [ ] No `@apply` outside `@layer base`
-- [ ] No `!important` overrides
-- [ ] Layout uses `gap-*` consistently within each container

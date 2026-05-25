@@ -5,6 +5,10 @@ Dispatched separately via orchestrate.md Step 5e-quater as advisory/non-blocking
 
 ---
 
+## Language
+
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
+
 ## Overview
 
 Five focused LLM-judgment passes, each targeting a specific bug class that grep cannot catch. Each pass is **short** (~30-50 line effective prompt), reads only feature files, and has a single focused question. Following FIX-007 principle: one agent — one focused task. Not susceptible to attention decay because each is dispatched independently.

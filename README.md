@@ -13,7 +13,7 @@ Building complex, production-grade products with [Claude Code](https://claude.co
 apeek-kit gives you:
 
 - **Artifact-preserving pipeline** — every feature walks `specify → plan → tasks → implement → verify → fix`, and at each phase writes a durable artifact next to the code. Business analytics (`spec.md`), system analytics (`plan.md`, `research.md`, `data-model.md`, `contracts/`), and quality gates (`verification/report.md`) live in the repo as **feature history**.
-- **Modular constitution** — 41 atomic blocks across 8 categories + 2 presets to bootstrap new projects with a documented baseline that every downstream phase honors.
+- **Modular constitution** — 40 atomic blocks across 8 categories + 2 presets to bootstrap new projects with a documented baseline that every downstream phase honors.
 
 **Not for**: one-shot scripts, throwaway prototypes, non-Claude tools.
 

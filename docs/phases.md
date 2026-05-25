@@ -419,7 +419,7 @@ const CHECKS = {
 
 - Return `{pass: boolean, detail: string}`
 - `detail` — one line for `--format summary`, human-readable (agents read this for self-diagnostics on retry)
-- If the check is not applicable in the current context (e.g. only for cyrillic content) → return `{pass: true, detail: '... → skipped'}` instead of fail
+- If the check is not applicable in the current context (e.g. mode-specific or content-specific) → return `{pass: true, detail: '... → skipped'}` instead of fail
 - Helpers available in the file: `globToFiles`, `readFileSafe`, `expandTemplate`, `pascalToKebab`, `countItems`, `extractTextInBranch`, `textOverlapRatio`
 
 ### 4.4. Tests

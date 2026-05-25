@@ -206,24 +206,3 @@ Base radius: `0.75rem` (12px) — rounder and softer.
 9. **Full-width forms without max-width** — always `max-w-2xl` or `max-w-lg`
 10. **Buttons that don't feel clickable** — size, padding, hover state must invite the click
 
----
-
-## 7. Checklist
-
-- [ ] Buttons `h-12` (lg) or `h-14` (xl) — never `h-9` for main actions
-- [ ] Inputs `h-12` with `text-base`
-- [ ] Card padding `p-8`
-- [ ] Between fields: `space-y-6` minimum, prefer `space-y-8`
-- [ ] Between sections: `space-y-10` or `space-y-12`
-- [ ] Page title `text-4xl font-bold tracking-tight`
-- [ ] Body text `text-base` (16px)
-- [ ] Cards `rounded-xl`, buttons `rounded-lg`
-- [ ] Interactive cards `hover:shadow-md transition-shadow`
-- [ ] Page padding: `px-6 md:px-10 lg:px-16` / `py-10 lg:py-16`
-- [ ] Auth/onboarding CTA: `size="xl" w-full`
-- [ ] Settings form width: `max-w-2xl`
-- [ ] Data tables: `h-16` rows, `text-base` cells, `px-6` padding
-- [ ] Numeric values use `tabular-nums`
-- [ ] Mobile: buttons `w-full`, inputs `h-12`
-- [ ] All spacing on 4px grid
-- [ ] Dark mode works (CSS variables)

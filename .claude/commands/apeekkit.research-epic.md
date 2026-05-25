@@ -17,9 +17,7 @@ Expected format: `"Epic name — domain description" --epic-dir {absolutePath}`
 
 ## Language
 
-All **produced project documentation** MUST be written in **English**.
-Source operational artifacts MUST remain in English (commands, templates, memory).
-Do **NOT** translate product/service names, technology names, library/framework names, acronyms.
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
 
 ## Outline
 

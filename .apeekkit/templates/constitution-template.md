@@ -112,11 +112,11 @@
 
 ## VII. Documentation Language
 
-**MUST**: All markdown documentation written in Russian.
+**MUST**: All markdown documentation written in a single, consistent project language (declared by the team — typically English).
 
 - Product/framework names remain in English (React, PostgreSQL, Docker)
 - Code, commands, variable names remain in English
-- Code comments: MAY be in English or Russian
+- Code comments: follow the same project language
 
 **Rationale**: Consistent language reduces cognitive load and simplifies onboarding.
 

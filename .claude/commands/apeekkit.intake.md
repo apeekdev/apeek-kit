@@ -13,9 +13,7 @@ Expected format: `"Feature description" [--mode single|landing|epic] [--input <f
 
 ## Language
 
-All **produced project documentation** MUST be written in **English**.
-Source operational artifacts MUST remain in English (commands, templates, memory).
-Do **NOT** translate product/service names, technology names, library/framework names, acronyms.
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
 
 ## READ-ONLY Discipline (FR-003)
 

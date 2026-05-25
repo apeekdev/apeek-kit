@@ -21,7 +21,7 @@ User-facing errors MUST be human-readable and actionable. No raw error codes, st
 Every list/table/collection view MUST handle the empty state:
 
 - Large icon (muted, centered)
-- Text below: short message like «No data yet»
+- Text below: short message like "No data yet"
 - Optional call-to-action button if user can create content
 
 ## Card Grid Consistency

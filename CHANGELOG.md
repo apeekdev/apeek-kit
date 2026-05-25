@@ -7,6 +7,61 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), projec
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+**Constitution & template system restructure:**
+
+- Consolidated documentation language policy into a single
+  `.apeekkit/configs/docs-language.md`. All 28 `/apeekkit.*` slash commands
+  now load language rules from this file instead of inlining them in their
+  own `## Language` section. Single source of truth for documentation
+  language.
+- Renamed constitution block `build-deploy/gitlabci.md` →
+  `build-deploy/gitlab-ci.md` and rewrote it around the "no infrastructure
+  in deployment pipelines" rule.
+- Removed `build-deploy/env-local.md` (folded into `environments.md`).
+- Removed standalone `configs/constitution-config-web.md` and
+  `configs/shadcn/*` (superseded by modular blocks and presets).
+- Updated all `/speckit.*` references in constitution config files →
+  `/apeekkit.*` for branding consistency.
+
+**Agent-context filename refresh:**
+
+- Renamed `update-agent-context.sh` output filenames `specify-rules.{md,mdc}`
+  → `apeekkit-rules.{md,mdc}` and `specify-agents.md` → `apeekkit-agents.md`
+  (Cursor, Windsurf, Kilocode, Auggie, Roo, Antigravity, Vibe integrations).
+  Multi-agent support is preserved — only the output filename changed.
+
+**Count adjustments (reflected in README / CLAUDE.md):**
+
+- Modular constitution blocks: 41 → **40** (after `env-local.md` removal).
+
+### Added
+
+- `.apeekkit/configs/docs-language.md` — central documentation language
+  policy referenced by all `/apeekkit.*` commands.
+
+### Documentation
+
+- **README rewrite** — shorter, structured as Why → Input/Output → Three
+  ways to run → Installation → Mermaid pipeline diagram → How to run →
+  Documentation index. Detailed comparisons and operational warnings moved
+  to `docs/`.
+- New `docs/commands.md` — reference of all 28 `/apeekkit.*` commands
+  grouped by role, with inputs/outputs and when-to-skip notes for each.
+- New `docs/flows.md` — detailed comparison of the three flows, pipeline
+  modes (Full / Lite / Landing / Epic), decision tree, `--lite` safety
+  rules, granular `--no-*` flag reference.
+- Merged `docs/add-pipeline-phase.md` and
+  `docs/phase-contracts-migration-guide.md` into a single unified
+  `docs/phases.md` (architecture, contracts, adding phases, troubleshooting).
+- Simplified `docs/index.md` to a single hub linking the three docs files.
+- Added GitHub Discussions link to README support section.
+
+---
+
 ## [0.1.0] - 2026-05-21
 
 ### First public release

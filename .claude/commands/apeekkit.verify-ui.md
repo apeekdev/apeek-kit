@@ -22,13 +22,7 @@ $ARGUMENTS
 
 ## Language
 
-All **produced project documentation** (new files you create or updates you write into markdown docs) MUST be written in **English**.
-
-Source operational artifacts MUST remain in English:
-
-- Commands (`.claude/commands/**`)
-- Memory (`.apeekkit/memory/**`)
-- Document templates (`.apeekkit/templates/**`)
+Load documentation language rules from `.apeekkit/configs/docs-language.md` and apply them to all output produced by this command.
 
 ## Outline
 
